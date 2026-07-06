@@ -15,6 +15,48 @@ High-performance local Web GUI crawler with a reusable async Python crawler core
 
 `robots.txt` disallow rules are ignored by default. Keep concurrency, depth, and max URL limits conservative for sites you do not control.
 
+## Docker Quick Start
+
+Start the Web GUI with Docker Compose:
+
+```bash
+cd /workspace/projects/universal-crawler
+docker compose up --build
+```
+
+Open:
+
+```text
+http://127.0.0.1:8787/
+```
+
+Use `/app/downloads` as the output directory in the GUI. Docker Compose maps it to `./downloads` on the host.
+
+Build and run without Compose:
+
+```bash
+cd /workspace/projects/universal-crawler
+docker build -t universal-crawler:latest .
+docker run --rm \
+  -p 8787:8787 \
+  -v "$(pwd)/downloads:/app/downloads" \
+  universal-crawler:latest
+```
+
+Run the CLI through Docker:
+
+```bash
+docker run --rm \
+  -v "$(pwd)/downloads:/app/downloads" \
+  universal-crawler:latest \
+  universal-crawler crawl https://example.com \
+    --output /app/downloads/example \
+    --max-depth 3 \
+    --max-urls 5000 \
+    --concurrency 32 \
+    --per-host 8
+```
+
 ## Setup
 
 ```bash

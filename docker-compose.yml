@@ -1,0 +1,11 @@
+services:
+  universal-crawler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: universal-crawler:latest
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./downloads:/app/downloads
+    restart: unless-stopped
