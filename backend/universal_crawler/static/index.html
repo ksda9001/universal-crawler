@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Universal Crawler</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>Universal Crawler</h1>
+          <p id="server-state">Idle</p>
+        </div>
+        <div class="actions">
+          <button id="pause" type="button" disabled>Pause</button>
+          <button id="resume" type="button" disabled>Resume</button>
+          <button id="stop" type="button" disabled>Stop</button>
+        </div>
+      </header>
+
+      <section class="layout">
+        <form id="crawl-form" class="panel">
+          <label>
+            URL
+            <input name="start_url" type="url" value="https://example.com" required>
+          </label>
+          <label>
+            Output
+            <input name="output_dir" type="text" value="./downloads/example" required>
+          </label>
+          <div class="grid">
+            <label>
+              Depth
+              <input name="max_depth" type="number" min="0" value="3">
+            </label>
+            <label>
+              Max URLs
+              <input name="max_urls" type="number" min="1" value="5000">
+            </label>
+            <label>
+              Global
+              <input name="concurrency" type="number" min="1" value="32">
+            </label>
+            <label>
+              Per Host
+              <input name="per_host" type="number" min="1" value="8">
+            </label>
+            <label>
+              Timeout
+              <input name="timeout" type="number" min="1" value="20">
+            </label>
+            <label>
+              Retries
+              <input name="retries" type="number" min="0" value="2">
+            </label>
+          </div>
+          <label class="check">
+            <input name="include_third_party_assets" type="checkbox" checked>
+            Third-party assets
+          </label>
+          <button class="primary" type="submit">Start</button>
+        </form>
+
+        <section class="panel dashboard">
+          <div class="metrics">
+            <div><span id="state">idle</span><small>State</small></div>
+            <div><span id="downloaded">0</span><small>Downloaded</small></div>
+            <div><span id="failed">0</span><small>Failed</small></div>
+            <div><span id="skipped">0</span><small>Skipped</small></div>
+          </div>
+          <div class="manifest">
+            <span>Manifest</span>
+            <code id="manifest-path">-</code>
+          </div>
+          <div class="log" id="log" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
