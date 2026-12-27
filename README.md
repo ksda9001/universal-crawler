@@ -1,130 +1,74 @@
 # Universal Crawler
 
-High-performance local Web GUI crawler with a reusable async Python crawler core and CLI.
+English · [简体中文](README.zh-CN.md)
 
-## What It Does
+A local web-crawling utility with an asynchronous Python core, command-line interface and FastAPI web GUI. It captures authorized HTTP(S) pages and resources into a local archive with a manifest and SQLite job state.
 
-- Crawls HTTP and HTTPS websites from a starting URL.
-- Recursively crawls same-site HTML pages.
-- Downloads same-site resources and referenced third-party static assets.
-- Extracts URLs from HTML attributes and CSS `url(...)` / `@import`.
-- Writes downloaded files under a local `files/` tree.
-- Writes `manifest.json` with status, content type, local path, size, skip reason, and error details.
-- Stores job/resource state in `crawler.sqlite`.
-- Provides both a CLI and a local Web GUI.
+> Use it only on sites you own, administer or have explicit permission to crawl. The current implementation does not automatically enforce robots.txt rules; check the site's policies yourself, respect access controls and rate limits, and scope the crawl accordingly. Avoid collecting private or copyrighted material without permission. Keep the local web GUI private; the included Docker Compose port mapping may expose it to other hosts unless restricted by local networking/firewall configuration.
 
-`robots.txt` disallow rules are ignored by default. Keep concurrency, depth, and max URL limits conservative for sites you do not control.
+## Features
 
-## Docker Quick Start
-
-Start the Web GUI with Docker Compose:
-
-```bash
-cd /workspace/projects/universal-crawler
-docker compose up --build
-```
-
-Open:
-
-```text
-http://127.0.0.1:8787/
-```
-
-Use `/app/downloads` as the output directory in the GUI. Docker Compose maps it to `./downloads` on the host.
-
-Build and run without Compose:
-
-```bash
-cd /workspace/projects/universal-crawler
-docker build -t universal-crawler:latest .
-docker run --rm \
-  -p 8787:8787 \
-  -v "$(pwd)/downloads:/app/downloads" \
-  universal-crawler:latest
-```
-
-Run the CLI through Docker:
-
-```bash
-docker run --rm \
-  -v "$(pwd)/downloads:/app/downloads" \
-  universal-crawler:latest \
-  universal-crawler crawl https://example.com \
-    --output /app/downloads/example \
-    --max-depth 3 \
-    --max-urls 5000 \
-    --concurrency 32 \
-    --per-host 8
-```
+- Recursive same-site HTML crawling and resource downloads.
+- URL extraction from HTML attributes and CSS `url(...)` / `@import`.
+- Optional third-party static assets; unrelated third-party HTML is skipped by default.
+- Local `manifest.json` reports status, content type, local path, size, skip reason and error; SQLite stores job/resource state.
+- Local GUI and CLI; Docker packaging for reproducible setup.
 
 ## Setup
 
+Requires Python 3.11 or newer or Docker. From the repository root:
+
 ```bash
-cd /workspace/projects/universal-crawler/backend
+cd backend
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -e ".[dev]"
-```
-
-## Run Tests
-
-```bash
-cd /workspace/projects/universal-crawler/backend
 .venv/bin/python -m pytest -q
 ```
 
+On Windows, use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+
+## Local GUI
+
+From `backend/`:
+
+```bash
+.venv/bin/python -m uvicorn universal_crawler.server:create_app --factory --host 127.0.0.1 --port 8787
+```
+
+Open http://127.0.0.1:8787/. For Docker, run `docker compose up --build` from the repository root with local-only networking. The included volume maps `./downloads` to `/app/downloads`; choose the container path in the GUI.
+
 ## CLI
 
-```bash
-cd /workspace/projects/universal-crawler/backend
-.venv/bin/universal-crawler crawl https://example.com \
-  --output ./downloads/example \
-  --max-depth 3 \
-  --max-urls 5000 \
-  --concurrency 32 \
-  --per-host 8 \
-  --timeout 20 \
-  --retries 2
-```
-
-## Web GUI
+Use local fixture pages (e.g. a static test server on port 8000) to verify behavior before any authorized external run:
 
 ```bash
-cd /workspace/projects/universal-crawler/backend
-.venv/bin/python -m uvicorn universal_crawler.server:create_app \
-  --factory \
-  --host 127.0.0.1 \
-  --port 8787
+.venv/bin/universal-crawler crawl http://127.0.0.1:8000/ --output ./downloads/fixture --max-depth 1 --max-urls 20 --concurrency 2 --per-host 1 --no-third-party-assets
 ```
 
-Open:
+The CLI also exposes timeout, retry, crawl-depth and URL limit controls. Use low limits and stop on any unexpected access denial or overload. Third-party asset downloads can be explicitly disabled.
+
+## Archive layout
 
 ```text
-http://127.0.0.1:8787/
-```
-
-## Output Layout
-
-```text
-downloads/example/
+downloads/fixture/
   manifest.json
   crawler.sqlite
   files/
-    https/
-      example.com/
-        index.html
-        assets/
-          app.js
+    http/
+      .../
 ```
 
-## Scope Rules
+- Same-site HTML recursion stops at depth/URL limits.
+- The default scope includes same-site resources and referenced third-party static assets; unrelated third-party HTML and unsupported schemes such as mailto, tel, javascript or data are skipped.
+- An archive is not guaranteed to reproduce server-side behavior, authentication or dynamic applications offline.
 
-- Same-site HTML pages are recursively crawled until `--max-depth` or `--max-urls` is reached.
-- Same-site resources are downloaded.
-- Third-party static assets are downloaded by default.
-- Third-party HTML pages are skipped by default.
-- Unsupported schemes such as `mailto:`, `tel:`, `javascript:`, and `data:` are skipped.
+## Source layout
 
-## Notes
+- `backend/universal_crawler/` — CLI, server, engine, fetcher, extractors, scope, storage and static GUI.
+- `backend/tests/` — CLI, engine, extractor/storage, URL scope, GUI-server and packaging tests.
+- `Dockerfile`, `docker-compose.yml` — container packaging.
 
-Use this crawler only for sites you own, administer, or have permission to crawl.
+## License
+
+No standalone LICENSE was found; confirm permission before reuse or redistribution. Third-party resources retain their respective licenses.
