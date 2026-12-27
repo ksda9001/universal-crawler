@@ -6,6 +6,27 @@
 
 > 请仅访问自己拥有、管理或获得明确抓取授权的网站。当前实现不自动执行 robots.txt 限制，使用者仍需要事先核查并遵守站点规则、访问控制和频率限制；不得未经授权采集私人或受版权保护的数据。GUI 适合本地使用，仓库的 Compose 端口映射若不限制网络/防火墙可能对其他主机开放。
 
+## 完整本地练习：归档自己的两页测试站
+
+完成下文 backend 环境安装后，创建全新测试目录（若已存在请改名，避免覆盖）并用 Python 只监听本机：
+
+```sh
+mkdir fixture-demo
+printf '<a href="about.html">About</a>\n' > fixture-demo/index.html
+printf '<h1>Demo about page</h1>\n' > fixture-demo/about.html
+.venv/bin/python -m http.server 8000 --bind 127.0.0.1 --directory fixture-demo
+```
+
+打开另一个终端回到 backend，以未使用的输出目录运行：
+
+```sh
+.venv/bin/universal-crawler crawl http://127.0.0.1:8000/ --output ./downloads/fixture-demo-01 --max-depth 1 --max-urls 5 --concurrency 1 --per-host 1 --no-third-party-assets
+```
+
+预期终端给出 Crawl ... downloaded=... failed=... skipped=... 汇总，输出中有 manifest.json、crawler.sqlite 与本地文件；manifest 应包含入口和 about.html 的结果。具体数量及状态以实际结果为准。在 Windows 上可用 PowerShell 的 New-Item、Set-Content 创建相同测试页，使用 .venv\\Scripts\\python.exe 或 .venv\\Scripts\\universal-crawler.exe。测试完成后 Ctrl+C 停止本地 HTTP 服务。
+
+如果没有结果，先确认浏览器可以访问 http://127.0.0.1:8000/、两个文件都存在，输出目录可写，并检查 manifest 的 skip/error；无需对外站点增加并发或重试。
+
 ## 功能
 
 - 同站 HTML 递归抓取及资源下载。

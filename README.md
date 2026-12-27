@@ -6,6 +6,27 @@ A local web-crawling utility with an asynchronous Python core, command-line inte
 
 > Use it only on sites you own, administer or have explicit permission to crawl. The current implementation does not automatically enforce robots.txt rules; check the site's policies yourself, respect access controls and rate limits, and scope the crawl accordingly. Avoid collecting private or copyrighted material without permission. Keep the local web GUI private; the included Docker Compose port mapping may expose it to other hosts unless restricted by local networking/firewall configuration.
 
+## Complete local exercise: archive your own two-page test site
+
+After completing the backend setup below, create a new fixture directory (choose another name if it already exists) and run Python's server on loopback only:
+
+```sh
+mkdir fixture-demo
+printf '<a href="about.html">About</a>\n' > fixture-demo/index.html
+printf '<h1>Demo about page</h1>\n' > fixture-demo/about.html
+.venv/bin/python -m http.server 8000 --bind 127.0.0.1 --directory fixture-demo
+```
+
+In a second terminal return to backend and use a fresh output directory:
+
+```sh
+.venv/bin/universal-crawler crawl http://127.0.0.1:8000/ --output ./downloads/fixture-demo-01 --max-depth 1 --max-urls 5 --concurrency 1 --per-host 1 --no-third-party-assets
+```
+
+Expect a terminal summary of Crawl ... downloaded=... failed=... skipped=..., plus manifest.json, crawler.sqlite and saved local files. The manifest should describe the entry and about.html results; exact counts/status depend on execution. On Windows create the same fixture with PowerShell New-Item and Set-Content, and use .venv\\Scripts\\python.exe or .venv\\Scripts\\universal-crawler.exe. Stop the localhost server with Ctrl+C afterward.
+
+If results are missing, check http://127.0.0.1:8000/ in a browser, both files, output permissions and manifest skip/errors. No external crawl or higher request rates are needed.
+
 ## Features
 
 - Recursive same-site HTML crawling and resource downloads.
